@@ -1,5 +1,5 @@
-import { MessageCircle, RotateCcw } from 'lucide-react'
-import { Navigate, useNavigate } from 'react-router-dom'
+import { MessageCircle } from 'lucide-react'
+import { Navigate } from 'react-router-dom'
 import { Logo } from '@/components/Logo'
 import { formatPhone } from '@/lib/format'
 import { QuizShell } from '../components/QuizLayout'
@@ -7,8 +7,7 @@ import { ScoreScale } from '../components/ScoreScale'
 import { useQuizState } from '../QuizProvider'
 
 export function ResultPage() {
-  const navigate = useNavigate()
-  const { state, dispatch } = useQuizState()
+  const { state } = useQuizState()
   const { result, lead } = state
   if (!result) return <Navigate to="/" replace />
 
@@ -88,18 +87,6 @@ export function ResultPage() {
           </li>
         ))}
       </ol>
-
-      <button
-        type="button"
-        onClick={() => {
-          dispatch({ type: 'reset' })
-          navigate('/')
-        }}
-        className="mx-auto mt-8 flex h-11 items-center gap-2 text-sm font-semibold text-azul-texto underline-offset-4 hover:underline"
-      >
-        <RotateCcw aria-hidden className="size-4" />
-        Refazer diagnóstico
-      </button>
     </QuizShell>
   )
 }

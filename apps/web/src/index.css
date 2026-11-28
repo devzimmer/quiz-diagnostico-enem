@@ -5,6 +5,8 @@
 @layer base {
   html {
     -webkit-tap-highlight-color: transparent;
+    /* sem zoom de pinça nem duplo toque (o iOS ignora user-scalable=no; ver main.tsx) */
+    touch-action: pan-x pan-y;
   }
   body {
     @apply bg-papel font-sans text-tinta antialiased;

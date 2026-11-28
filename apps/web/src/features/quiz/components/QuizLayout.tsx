@@ -14,7 +14,7 @@ export function QuizShell({
     <div className="min-h-dvh bg-papel-grade">
       <main
         className={cn(
-          'mx-auto flex min-h-dvh w-full max-w-[480px] flex-col px-6 pb-7 pt-4',
+          'mx-auto flex min-h-dvh w-full max-w-[480px] flex-col px-6 pb-7 pt-4 [@media(max-width:639px)]:pb-24',
           className,
         )}
       >

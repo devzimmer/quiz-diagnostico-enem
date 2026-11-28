@@ -7,6 +7,11 @@ export default {
   theme: {
     container: { center: true, padding: '1rem' },
     extend: {
+      // telas baixas (iPhone com a barra do Safari por cima): layout mais compacto
+      screens: {
+        short: { raw: '(max-height: 900px)' },
+        tiny: { raw: '(max-height: 700px)' },
+      },
       colors: {
         tinta: { DEFAULT: '#0B2A5B', 2: '#3A4F73' },
         azul: {

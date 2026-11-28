@@ -18,6 +18,11 @@ import { Toaster } from 'sonner'
 import { queryClient } from './lib/query-client'
 import { router } from './router'
 
+// O Safari do iOS ignora user-scalable=no: bloqueia o gesto de pinça direto.
+for (const event of ['gesturestart', 'gesturechange']) {
+  document.addEventListener(event, (e) => e.preventDefault(), { passive: false })
+}
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>

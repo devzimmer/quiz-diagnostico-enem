@@ -24,19 +24,19 @@ export function IntroPage() {
         <Logo className="h-9" />
       </header>
 
-      <div className="mt-10">
+      <div className="mt-10 short:mt-5">
         <span className="selo">Diagnóstico gratuito</span>
       </div>
 
-      <h1 className="mt-5 font-display text-[46px] uppercase leading-[1.04] sm:text-[52px]">
+      <h1 className="mt-5 font-display text-[46px] uppercase leading-[1.04] short:mt-4 short:text-[38px] sm:text-[52px]">
         Qual é a sua <span className="marca-texto">chance real</span> de passar no ENEM?
       </h1>
 
-      <p className="mt-4 text-[17px] leading-relaxed text-tinta-2">
+      <p className="mt-4 text-[17px] leading-relaxed text-tinta-2 short:mt-3 short:text-base tiny:hidden">
         {copy.lead} sobre a sua rotina de estudos e descubra em que ponto da preparação você está.
       </p>
 
-      <ul className="mt-7 flex flex-col gap-3.5 rounded-[18px] border-[1.5px] border-azul-claro bg-white p-[18px] shadow-[0_8px_24px_rgba(11,42,91,0.06)]">
+      <ul className="mt-7 flex flex-col gap-3.5 short:mt-5 short:gap-2.5 short:p-3.5 rounded-[18px] border-[1.5px] border-azul-claro bg-white p-[18px] shadow-[0_8px_24px_rgba(11,42,91,0.06)]">
         {items.map(({ icon: Icon, text }) => (
           <li key={text} className="flex items-center gap-3 text-[15px] font-medium">
             <span className="flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-azul-claro text-azul-fundo">
@@ -47,9 +47,12 @@ export function IntroPage() {
         ))}
       </ul>
 
-      <div className="flex-1" />
+      <div className="min-h-6 flex-1" />
 
-      <div className="mb-2.5 mt-8 flex items-start justify-end pr-4" aria-hidden>
+      <div
+        className="mb-2.5 mt-8 flex items-start justify-end pr-4 short:mb-1 short:mt-2 tiny:hidden"
+        aria-hidden
+      >
         <span className="-rotate-[4deg] font-hand text-[19px] text-azul-texto">
           é rapidinho, prometo!
         </span>

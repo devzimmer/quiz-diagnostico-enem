@@ -1,0 +1,10 @@
+# Cabeçalhos de segurança do front (Workers Static Assets lê este arquivo do dist).
+# connect-src: a API e o Supabase Auth de produção (o login do painel fala direto com ele).
+# style-src 'unsafe-inline': o Sonner injeta um <style> em tempo de execução.
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://quiz-diagnostico-api.gabriel-zimmer-dev.workers.dev https://smwkzujuxdmxjoelosgz.supabase.co wss://smwkzujuxdmxjoelosgz.supabase.co; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Strict-Transport-Security: max-age=31536000
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()

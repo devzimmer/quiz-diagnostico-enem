@@ -58,7 +58,9 @@ export function useSaveQuestion() {
       })
       return { ...result, created: false }
     },
-    onSettled: invalidate,
+    // Sem esperar a recarga: se esperasse, a lista nova (sem a versão antiga) desmontaria o
+    // formulário antes dos callbacks do mutate rodarem, e o drawer não fecharia.
+    onSettled: () => void invalidate(),
   })
 }
 
@@ -109,5 +111,16 @@ export function useReorderQuestions() {
       if (context?.previous) queryClient.setQueryData(key, context.previous)
     },
     onSettled: invalidate,
+  })
+}
+
+/** Aplica o conteúdo de uma versão substituída à versão atual da pergunta. */
+export function useRestoreVersion() {
+  const api = useAdminApi()
+  const invalidate = useInvalidateQuiz()
+  return useMutation({
+    mutationFn: (id: string) =>
+      api<UpdateQuestionResult>(`/admin/quiz/questions/${id}/restore`, { method: 'POST' }),
+    onSettled: () => void invalidate(),
   })
 }

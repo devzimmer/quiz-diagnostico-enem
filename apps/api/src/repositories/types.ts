@@ -80,6 +80,9 @@ export interface QuestionAdminRepository {
   listActive(quizId: string): Promise<AdminQuestion[]>
   listInactive(quizId: string): Promise<InactiveAdminQuestion[]>
   findState(id: string): Promise<QuestionState | null>
+  /** Última versão da cadeia que começa em `id` (segue previous_version_id para frente). */
+  findCurrentVersion(id: string): Promise<{ id: string; isActive: boolean } | null>
+  getContent(id: string): Promise<QuestionContent | null>
   countActive(quizId: string): Promise<number>
   activeIds(quizId: string): Promise<string[]>
   insertAtEnd(quizId: string, content: QuestionContent): Promise<AdminQuestion>

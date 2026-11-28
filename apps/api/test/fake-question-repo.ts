@@ -85,6 +85,18 @@ export class FakeQuestionRepo implements QuestionAdminRepository {
       replaced: this.questions.some((x) => x.previousVersionId === q.id),
     }
   }
+  async findCurrentVersion(id: string) {
+    let current = this.questions.find((x) => x.id === id)
+    if (!current) return null
+    for (let next; (next = this.questions.find((x) => x.previousVersionId === current!.id));) {
+      current = next
+    }
+    return { id: current.id, isActive: current.isActive }
+  }
+  async getContent(id: string): Promise<QuestionContent | null> {
+    const q = this.questions.find((x) => x.id === id)
+    return q ? { text: q.text, options: q.options.map((o) => ({ ...o })) } : null
+  }
   async countActive() {
     return this.active().length
   }

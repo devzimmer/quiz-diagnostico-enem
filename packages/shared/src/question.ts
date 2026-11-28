@@ -7,7 +7,8 @@ export const QUESTION_LIMITS = {
   optionsMax: 6,
   optionTextMax: 200,
   weightMin: 0,
-  weightMax: 100,
+  // enunciado: "Cada alternativa vale de 0 a 12 pontos"
+  weightMax: 12,
 } as const
 
 export const questionOptionSchema = z.object({
@@ -20,7 +21,7 @@ export const questionOptionSchema = z.object({
     .number({ invalid_type_error: 'Informe os pontos' })
     .int('Use um número inteiro')
     .min(QUESTION_LIMITS.weightMin, 'Mínimo de 0 pontos')
-    .max(QUESTION_LIMITS.weightMax, 'Máximo de 100 pontos'),
+    .max(QUESTION_LIMITS.weightMax, `Máximo de ${QUESTION_LIMITS.weightMax} pontos`),
 })
 
 export const questionContentSchema = z.object({

@@ -79,6 +79,17 @@ describe('rotas do editor de perguntas', () => {
     expect((await readJson(res)).position).toBe(2)
   })
 
+  it('POST /questions/:id/restore → 200 com a nova versão; id inválido → 404', async () => {
+    repo.add({ id: UUID(1), isActive: false, text: 'Texto antigo?' })
+    repo.add({ id: UUID(2), position: 1, previousVersionId: UUID(1), answerCount: 4 })
+    const res = await send('POST', `/questions/${UUID(1)}/restore`)
+    expect(res.status).toBe(200)
+    const body = await readJson(res)
+    expect(body.versioned).toBe(true)
+    expect(body.question).toMatchObject({ position: 1, text: 'Texto antigo?' })
+    expect((await send('POST', '/questions/abc/restore')).status).toBe(404)
+  })
+
   it('PUT /question-order → 200; lista divergente → 422', async () => {
     repo.add({ id: UUID(1) })
     repo.add({ id: UUID(2) })

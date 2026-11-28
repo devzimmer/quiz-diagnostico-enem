@@ -44,17 +44,24 @@ export function QuestionsPage() {
           aria-label="Filtrar perguntas por status"
           className="inline-flex gap-1 rounded-xl bg-[#E6EAF2] p-1"
         >
-          <TabLink to="/admin/perguntas" active={!showInactive} count={summary.data?.activeCount}>
+          <TabLink
+            to="/admin/perguntas"
+            active={!showInactive}
+            count={summary.data?.activeCount}
+            loading={summary.isPending}
+          >
             Ativas
           </TabLink>
           <TabLink
             to="/admin/perguntas?status=desativadas"
             active={showInactive}
             count={summary.data?.inactiveCount}
+            loading={summary.isPending}
           >
             Desativadas
           </TabLink>
         </nav>
+        {!showInactive && summary.isPending && <Skeleton className="h-5 w-56 bg-[#E6EAF2]" />}
         {!showInactive && summary.data && (
           <span className="text-sm text-[#3B4866]">
             Pontuação máxima atual:{' '}
@@ -75,11 +82,13 @@ function TabLink({
   to,
   active,
   count,
+  loading,
   children,
 }: {
   to: string
   active: boolean
   count?: number
+  loading: boolean
   children: React.ReactNode
 }) {
   return (
@@ -94,6 +103,7 @@ function TabLink({
       )}
     >
       {children}
+      {loading && <Skeleton className="h-[18px] w-7 rounded-full bg-[#D5DCE8]" />}
       {count !== undefined && (
         <span
           className={cn(

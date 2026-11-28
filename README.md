@@ -150,7 +150,7 @@ apps/web/src
 quizzes            id, slug, title, is_active
 questions          id, quiz_id, position, text, is_active, deactivated_at, previous_version_id
                    UNIQUE (quiz_id, position) WHERE is_active   ← índice parcial
-options            id, question_id, position, text, weight (0–100)
+options            id, question_id, position, text, weight (0–12 pela API, como no enunciado)
 result_bands       id, quiz_id, slug, label, message, min_score, max_score
 leads              id, name, email (único, minúsculo), phone (só dígitos), latest_submission_id
 submissions        id, lead_id, quiz_id, score, raw_points, max_points, band_* (snapshot)
@@ -166,9 +166,10 @@ submission_answers id, submission_id, question_id, option_id,
 | --------- | ------------------------------------ | ----------------------------------------------------------------------------- |
 | Editar    | altera a própria linha               | cria nova versão na mesma posição (`previous_version_id`) e desativa a antiga |
 | Desativar | sai do quiz; posições se reorganizam | idem; nada é apagado                                                          |
-| Reativar  | volta no fim da lista                | idem (versões substituídas não reativam: são histórico)                       |
+| Reativar  | volta no fim da lista                | idem                                                                          |
+| Restaurar | —                                    | versão substituída: o conteúdo dela é aplicado como edição da versão atual    |
 
-Tudo em transação. As FKs das respostas são `ON DELETE RESTRICT`, então nem o banco aceita apagar conteúdo já respondido. RLS ligado em todas as tabelas sem políticas: o acesso aos dados é só pela API (a chave anon do Supabase não lê nada).
+Reativar uma versão substituída deixaria duas versões da mesma pergunta no quiz, por isso ela é **restaurada**: o texto e as alternativas antigos viram uma edição da versão atual, que segue a regra acima (se já tem respostas, vira histórico). Tudo em transação. As FKs das respostas são `ON DELETE RESTRICT`, então nem o banco aceita apagar conteúdo já respondido. RLS ligado em todas as tabelas sem políticas: o acesso aos dados é só pela API (a chave anon do Supabase não lê nada).
 
 ## API
 
@@ -188,6 +189,7 @@ Prefixo `/api/v1`. Rotas `/admin/*` exigem `Authorization: Bearer <token do Supa
 | `PUT /admin/quiz/questions/:id`                     | Edita (`versioned: true` quando criou nova versão)                                                                                                                         |
 | `DELETE /admin/quiz/questions/:id`                  | Desativa (nunca a última ativa)                                                                                                                                            |
 | `POST /admin/quiz/questions/:id/reactivate`         | Reativa no fim                                                                                                                                                             |
+| `POST /admin/quiz/questions/:id/restore`            | Restaura uma versão substituída sobre a versão atual (409 se a pergunta não foi substituída, se a atual está desativada ou se já tem o mesmo conteúdo)                     |
 | `PUT /admin/quiz/question-order`                    | Nova ordem das ativas                                                                                                                                                      |
 | `GET /health`                                       | Saúde                                                                                                                                                                      |
 

@@ -93,6 +93,46 @@ export async function reactivateQuestion(repo: Repo, id: string): Promise<AdminQ
   return repo.reactivateAtEnd(id)
 }
 
+/**
+ * Volta ao conteúdo de uma versão substituída. Não reativa a linha antiga (ficaria duplicada
+ * com a versão atual): aplica o conteúdo dela como edição da versão atual, que segue a regra
+ * de sempre (nova versão se já tiver respostas). O histórico dos leads não muda.
+ */
+export async function restoreVersion(repo: Repo, id: string): Promise<UpdateQuestionResult> {
+  const state = await findOrFail(repo, id)
+  if (state.isActive) {
+    throw new HttpError(409, 'QUESTION_ALREADY_ACTIVE', 'Esta pergunta já está ativa.')
+  }
+  if (!state.replaced) {
+    throw new HttpError(
+      409,
+      'QUESTION_INACTIVE',
+      'Esta pergunta foi desativada, não substituída. Use Reativar.',
+    )
+  }
+  const current = await repo.findCurrentVersion(id)
+  if (!current?.isActive) {
+    throw new HttpError(
+      409,
+      'QUESTION_INACTIVE',
+      'A versão atual desta pergunta está desativada. Reative-a antes de restaurar.',
+    )
+  }
+  const [content, currentContent] = await Promise.all([
+    repo.getContent(id),
+    repo.getContent(current.id),
+  ])
+  if (!content) throw notFound('Pergunta não encontrada')
+  if (currentContent && sameContent(currentContent, content)) {
+    throw new HttpError(
+      409,
+      'VERSION_ALREADY_CURRENT',
+      'A versão atual já tem este texto e estas alternativas. Nada mudou.',
+    )
+  }
+  return updateQuestion(repo, current.id, content)
+}
+
 export async function reorderQuestions(repo: Repo, ids: string[]): Promise<void> {
   const quizId = await activeQuizId(repo)
   const active = new Set(await repo.activeIds(quizId))
@@ -110,7 +150,7 @@ export async function reorderQuestions(repo: Repo, ids: string[]): Promise<void>
   await repo.setOrder(quizId, ids)
 }
 
-function sameContent(current: AdminQuestion, next: QuestionContent): boolean {
+function sameContent(current: QuestionContent, next: QuestionContent): boolean {
   return (
     current.text === next.text &&
     current.options.length === next.options.length &&

@@ -11,6 +11,7 @@ import {
   listQuestions,
   reactivateQuestion,
   reorderQuestions,
+  restoreVersion,
   updateQuestion,
 } from '../services/question-admin-service'
 
@@ -50,4 +51,7 @@ export const adminQuizRoutes = new Hono<AppEnv>()
   })
   .post('/quiz/questions/:id/reactivate', async (c) =>
     c.json(await reactivateQuestion(c.var.deps.questionAdminRepo, questionId(c.req.param('id')))),
+  )
+  .post('/quiz/questions/:id/restore', async (c) =>
+    c.json(await restoreVersion(c.var.deps.questionAdminRepo, questionId(c.req.param('id')))),
   )

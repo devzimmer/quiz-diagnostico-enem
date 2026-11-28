@@ -131,4 +131,19 @@ describe('DrizzleQuestionAdminRepository', () => {
     const publicQuiz = await quizRepo.getActivePublicQuiz()
     expect(publicQuiz?.questions).toHaveLength(await repo.countActive(quizId))
   })
+
+  it('acha a versão atual seguindo a cadeia e lê o conteúdo de uma versão antiga', async () => {
+    const [first] = await repo.listActive(quizId)
+    const original = await repo.getContent(first!.id)
+    expect(original).toEqual({
+      text: first!.text,
+      options: first!.options.map(({ text, weight }) => ({ text, weight })),
+    })
+    const v2 = await repo.replaceWithNewVersion(first!.id, content('Versão 2?'))
+    const v3 = await repo.replaceWithNewVersion(v2.id, content('Versão 3?'))
+    expect(await repo.findCurrentVersion(first!.id)).toEqual({ id: v3.id, isActive: true })
+    expect(await repo.findCurrentVersion(v3.id)).toEqual({ id: v3.id, isActive: true })
+    expect(await repo.findCurrentVersion('00000000-0000-4000-8000-000000000099')).toBeNull()
+    expect(await repo.getContent('00000000-0000-4000-8000-000000000099')).toBeNull()
+  })
 })

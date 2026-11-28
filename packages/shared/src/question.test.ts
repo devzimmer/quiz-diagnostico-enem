@@ -27,9 +27,15 @@ describe('questionContentSchema', () => {
     expect(questionContentSchema.safeParse({ ...base, options }).success).toBe(false)
   })
 
-  it.each([-1, 101, 2.5])('rejeita peso %s', (weight) => {
+  // enunciado: cada alternativa vale de 0 a 12 pontos
+  it.each([-1, 13, 65, 2.5])('rejeita peso %s', (weight) => {
     const options = [option('A', weight), option('B', 0)]
     expect(questionContentSchema.safeParse({ ...base, options }).success).toBe(false)
+  })
+
+  it('aceita os limites 0 e 12', () => {
+    const options = [option('A', 0), option('B', 12)]
+    expect(questionContentSchema.safeParse({ ...base, options }).success).toBe(true)
   })
 
   it('rejeita texto da pergunta com 4 caracteres', () =>

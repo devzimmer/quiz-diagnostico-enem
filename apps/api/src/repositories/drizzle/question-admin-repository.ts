@@ -121,6 +121,36 @@ export class DrizzleQuestionAdminRepository implements QuestionAdminRepository {
     return { ...row, answerCount: answers?.total ?? 0, replaced: Boolean(successor) }
   }
 
+  async findCurrentVersion(id: string): Promise<{ id: string; isActive: boolean } | null> {
+    // Desce pela cadeia de versões (cada sucessora aponta para a anterior) até a última.
+    const result = await this.db.execute<{ id: string; is_active: boolean }>(sql`
+      with recursive chain as (
+        select id, is_active, 0 as depth from ${questions} where id = ${id}
+        union all
+        select q.id, q.is_active, chain.depth + 1
+          from ${questions} q join chain on q.previous_version_id = chain.id
+      )
+      select id, is_active from chain order by depth desc limit 1
+    `)
+    const rows = Array.isArray(result) ? result : (result as { rows: unknown[] }).rows
+    const row = rows[0] as { id: string; is_active: boolean } | undefined
+    return row ? { id: row.id, isActive: row.is_active } : null
+  }
+
+  async getContent(id: string): Promise<QuestionContent | null> {
+    const [question] = await this.db
+      .select({ text: questions.text })
+      .from(questions)
+      .where(eq(questions.id, id))
+    if (!question) return null
+    const rows = await this.db
+      .select({ text: options.text, weight: options.weight })
+      .from(options)
+      .where(eq(options.questionId, id))
+      .orderBy(asc(options.position))
+    return { text: question.text, options: rows }
+  }
+
   async countActive(quizId: string): Promise<number> {
     return (await this.activeIds(quizId)).length
   }

@@ -1,11 +1,14 @@
 import type { BandRange } from '@quiz/shared'
 import { Search } from 'lucide-react'
+import { Skeleton } from '@/components/ui/skeleton'
 import { cn } from '@/lib/utils'
 
 type Props = {
   search: string
   onSearchChange: (value: string) => void
   bands: BandRange[]
+  /** Faixas ainda carregando: mostra marcadores no lugar dos filtros. */
+  bandsLoading?: boolean
   band: string | null
   onBandChange: (slug: string | null) => void
 }
@@ -18,7 +21,14 @@ const chipClass = (active: boolean) =>
       : 'border-[#D5DCE8] bg-white text-painel-texto hover:border-marca',
   )
 
-export function LeadFilters({ search, onSearchChange, bands, band, onBandChange }: Props) {
+export function LeadFilters({
+  search,
+  onSearchChange,
+  bands,
+  bandsLoading,
+  band,
+  onBandChange,
+}: Props) {
   const options = [{ slug: null, label: 'Todas' }, ...bands]
   return (
     <div className="flex flex-wrap items-center gap-4 border-b border-painel-borda px-5 py-4">
@@ -55,6 +65,10 @@ export function LeadFilters({ search, onSearchChange, bands, band, onBandChange 
             </button>
           )
         })}
+        {bandsLoading &&
+          [72, 96, 104, 88].map((w) => (
+            <Skeleton key={w} className="h-9 rounded-full bg-[#EEF1F6]" style={{ width: w }} />
+          ))}
       </div>
     </div>
   )

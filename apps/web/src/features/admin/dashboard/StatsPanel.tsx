@@ -17,15 +17,7 @@ const card = 'rounded-[14px] border border-painel-borda bg-white'
 export function StatsPanel() {
   const { data, isPending, isError } = useAdminStats()
   if (isError) return null
-  if (isPending) {
-    return (
-      <div className="grid gap-4 sm:grid-cols-3" role="status" aria-label="Carregando indicadores">
-        {[0, 1, 2].map((i) => (
-          <Skeleton key={i} className="h-[100px] rounded-[14px] bg-white" />
-        ))}
-      </div>
-    )
-  }
+  if (isPending) return <StatsSkeleton />
 
   return (
     <>
@@ -159,6 +151,50 @@ function DailyChart({ days }: { days: AdminStats['byDay'] }) {
           ))}
         </tbody>
       </table>
+    </div>
+  )
+}
+
+/** Mesmo desenho dos cartões carregados, para a tela não pular quando os dados chegam. */
+function StatsSkeleton() {
+  const bone = 'bg-[#EEF1F6]'
+  return (
+    <div className="contents" role="status" aria-label="Carregando indicadores">
+      <div className="grid gap-4 sm:grid-cols-3">
+        {[0, 1, 2].map((i) => (
+          <div key={i} className={`${card} flex flex-col gap-3 p-5`}>
+            <Skeleton className={`h-4 w-28 ${bone}`} />
+            <Skeleton className={`h-9 w-20 ${bone}`} />
+          </div>
+        ))}
+      </div>
+      <div className="flex flex-wrap gap-4">
+        <div className={`${card} flex min-w-0 flex-[1_1_380px] flex-col gap-[18px] px-[22px] py-5`}>
+          <Skeleton className={`h-5 w-44 ${bone}`} />
+          {[0, 1, 2, 3].map((i) => (
+            <div key={i} className="grid grid-cols-[130px_minmax(0,1fr)_40px] items-center gap-3">
+              <Skeleton className={`h-4 w-24 ${bone}`} />
+              <Skeleton className={`h-2.5 ${bone}`} />
+              <Skeleton className={`h-4 w-6 ${bone}`} />
+            </div>
+          ))}
+        </div>
+        <div className={`${card} flex min-w-0 flex-[1.4_1_480px] flex-col gap-4 px-[22px] py-5`}>
+          <div className="flex justify-between">
+            <Skeleton className={`h-5 w-32 ${bone}`} />
+            <Skeleton className={`h-4 w-24 ${bone}`} />
+          </div>
+          <div className="flex h-[160px] items-end gap-[3px]">
+            {[30, 55, 20, 70, 45, 90, 35, 60, 25, 80, 50, 40, 65, 100].map((h, i) => (
+              <Skeleton
+                key={i}
+                className={`flex-1 rounded-b-none ${bone}`}
+                style={{ height: `${h}%` }}
+              />
+            ))}
+          </div>
+        </div>
+      </div>
     </div>
   )
 }

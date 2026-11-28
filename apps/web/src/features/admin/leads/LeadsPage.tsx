@@ -78,6 +78,7 @@ export function LeadsPage() {
           search={term}
           onSearchChange={setTerm}
           bands={quiz.data?.bands ?? []}
+          bandsLoading={quiz.isPending}
           band={params.band}
           onBandChange={(slug) => update({ faixa: slug, page: null })}
         />

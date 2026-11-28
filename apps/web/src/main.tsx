@@ -16,6 +16,7 @@ import { createRoot } from 'react-dom/client'
 import { RouterProvider } from 'react-router-dom'
 import { Toaster } from 'sonner'
 import { queryClient } from './lib/query-client'
+import { AdminRouteFallback } from './features/admin/layout/AdminSkeleton'
 import { router } from './router'
 
 // O Safari do iOS ignora user-scalable=no: bloqueia o gesto de pinça direto.
@@ -26,7 +27,7 @@ for (const event of ['gesturestart', 'gesturechange']) {
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
-      <RouterProvider router={router} />
+      <RouterProvider router={router} fallbackElement={<AdminRouteFallback />} />
       <Toaster position="top-center" richColors closeButton />
     </QueryClientProvider>
   </StrictMode>,

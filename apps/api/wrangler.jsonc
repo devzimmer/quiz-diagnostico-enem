@@ -8,8 +8,8 @@
   "hyperdrive": [
     {
       "binding": "HYPERDRIVE",
-      // Em produção, substituir pelo id criado com `wrangler hyperdrive create`.
-      "id": "00000000000000000000000000000000",
+      // Config de produção (wrangler hyperdrive create). Em `wrangler dev` vale o localConnectionString.
+      "id": "bb8c8774df59429fb45795e624ac9dce",
       "localConnectionString": "postgresql://postgres:postgres@127.0.0.1:54322/postgres",
     },
   ],
@@ -21,8 +21,9 @@
       "simple": { "limit": 5, "period": 60 },
     },
   ],
+  // Valores de produção. Em desenvolvimento, o .dev.vars sobrescreve (ver .dev.vars.example).
   "vars": {
-    "SUPABASE_URL": "http://127.0.0.1:54321",
-    "ALLOWED_ORIGINS": "http://localhost:5173",
+    "SUPABASE_URL": "https://smwkzujuxdmxjoelosgz.supabase.co",
+    "ALLOWED_ORIGINS": "https://quiz-diagnostico-enem.gabriel-zimmer-dev.workers.dev",
   },
 }

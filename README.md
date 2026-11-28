@@ -6,6 +6,14 @@ Quiz público que mostra ao estudante o quanto ele está preparado para o ENEM e
 - **Painel:** login, indicadores (total, últimos 7 dias, média, distribuição por faixa, leads por dia), lista com busca, filtro por faixa e paginação, detalhe do lead com as respostas e os pontos, exportação CSV.
 - **Editor de perguntas:** criar, editar, reordenar, desativar e reativar. Pergunta que já tem respostas nunca é sobrescrita: vira uma nova versão, e o histórico dos leads continua apontando para o que eles viram.
 
+**No ar:**
+
+|        | URL                                                                                                               |
+| ------ | ----------------------------------------------------------------------------------------------------------------- |
+| Quiz   | https://quiz-diagnostico-enem.gabriel-zimmer-dev.workers.dev                                                      |
+| Painel | https://quiz-diagnostico-enem.gabriel-zimmer-dev.workers.dev/admin (login em [Acesso ao admin](#acesso-ao-admin)) |
+| API    | https://quiz-diagnostico-api.gabriel-zimmer-dev.workers.dev/api/v1/health                                         |
+
 ## Sumário
 
 - [Como rodar](#como-rodar)
@@ -56,7 +64,7 @@ pnpm db:start     # sobe Postgres, Auth e Studio do Supabase local
 pnpm db:reset     # aplica as migrations de supabase/migrations e o supabase/seed.sql
 pnpm db:status    # mostra API URL, anon key e JWT secret
 
-cp apps/api/.dev.vars.example apps/api/.dev.vars     # SUPABASE_JWT_SECRET (o padrão do CLI já está lá)
+cp apps/api/.dev.vars.example apps/api/.dev.vars     # URL local, CORS local e o JWT secret padrão do CLI
 cp apps/web/.env.example apps/web/.env.local         # VITE_SUPABASE_ANON_KEY = anon key do db:status
 
 pnpm dev          # API (wrangler dev, :8787) e web (Vite, :5173) em paralelo
@@ -68,7 +76,7 @@ Abra http://localhost:5173 para o quiz e http://localhost:5173/admin para o pain
 
 ## Variáveis de ambiente
 
-**API** (`apps/api`): `vars` no `wrangler.jsonc` e segredos no `.dev.vars` (local) ou `wrangler secret put` (produção).
+**API** (`apps/api`): os `vars` do `wrangler.jsonc` têm os valores de produção; em desenvolvimento o `.dev.vars` os sobrescreve. Segredos vão no `.dev.vars` (local) ou em `wrangler secret put` (produção).
 
 | Variável              | Onde                       | Para quê                                                                                                            |
 | --------------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------- |
@@ -78,7 +86,7 @@ Abra http://localhost:5173 para o quiz e http://localhost:5173/admin para o pain
 | `ALLOWED_ORIGINS`     | `vars`                     | Origens liberadas no CORS, separadas por vírgula                                                                    |
 | `SUBMISSION_LIMITER`  | binding `ratelimits`       | Rate limit do envio do quiz (5 por minuto por IP)                                                                   |
 
-**Web** (`apps/web/.env.local`):
+**Web** (`apps/web/.env.local` em dev; `apps/web/.env.production.local` no build de produção):
 
 | Variável                 | Para quê                                                                |
 | ------------------------ | ----------------------------------------------------------------------- |
@@ -94,7 +102,7 @@ O quiz público não depende do Supabase no navegador: sem essas duas variáveis
 | ------------------ | ------------- |
 | `admin@quiz.local` | `Admin@12345` |
 
-Criado pelo `supabase/seed.sql`, com `app_metadata.role = "admin"`. Vale só para ambiente local. O cadastro público está desligado no Supabase; novos usuários são criados pelo time de tecnologia.
+Criado pelo `supabase/seed.sql`, com `app_metadata.role = "admin"`. Vale para o ambiente local e para a **demonstração publicada** (dados de teste; numa operação real a senha seria outra e fora do repositório). O cadastro público está desligado no Supabase; novos usuários são criados pelo time de tecnologia.
 
 ## Testes e qualidade
 
@@ -112,7 +120,7 @@ pnpm lint        # ESLint (typescript-eslint + react-hooks)
 ## Arquitetura
 
 ```
-apps/web (Cloudflare Pages) ──HTTP/JSON──▶ apps/api (Worker + Hono) ──SQL──▶ Postgres (Supabase)
+apps/web (Worker com assets) ──HTTP/JSON──▶ apps/api (Worker + Hono) ──SQL──▶ Postgres (Supabase)
       │                                         │          via Hyperdrive
       └── supabase-js (só login) ──▶ Supabase Auth ◀── verificação do JWT (segredo ou JWKS)
 
@@ -212,16 +220,24 @@ Contrato completo (corpos, códigos de erro): [design do projeto, seção 9](doc
 - **Testes E2E com Playwright** cobrindo o fluxo do quiz e do painel; hoje o front tem testes de unidade e verificação manual no navegador.
 - **Observabilidade:** logs estruturados e alertas de erro no Worker.
 - **Busca por trigram** (`pg_trgm`) se o volume de leads crescer.
-- **Deploy** (abaixo): o código está pronto, mas não publiquei porque depende das contas da empresa/do avaliador.
+- **Deploy automático** (GitHub Actions rodando testes e publicando a cada merge); hoje o deploy é feito pela linha de comando.
 
 ## Deploy
 
-Não está publicado. Passos para publicar:
+Publicado na Cloudflare, com banco e login no Supabase (projeto em `sa-east-1`, São Paulo). O front saiu como **Worker de arquivos estáticos**, o sucessor do Cloudflare Pages: projetos novos do Pages já são encaminhados para Workers.
 
-1. **Supabase:** criar o projeto, rodar `supabase link` e `supabase db push` (migrations). Criar o usuário admin pelo painel do Supabase e definir `app_metadata.role = "admin"`. Desligar o cadastro público.
-2. **Hyperdrive:** `wrangler hyperdrive create quiz-db --connection-string="<connection string do Supabase>"` e colocar o id no `wrangler.jsonc`.
-3. **API:** ajustar `SUPABASE_URL` e `ALLOWED_ORIGINS` (domínio do Pages) e rodar `pnpm --filter @quiz/api exec wrangler deploy`. Em projetos com chave legada, `wrangler secret put SUPABASE_JWT_SECRET`.
-4. **Web:** projeto no Cloudflare Pages com build `pnpm build`, saída `apps/web/dist`, e as variáveis `VITE_API_URL`, `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`. O `_redirects` já trata as rotas do SPA.
+```
+Supabase (Postgres + Auth) ◀── Hyperdrive ◀── quiz-diagnostico-api (Worker)
+                                                      ▲
+quiz-diagnostico-enem (Worker com assets) ──HTTP──────┘
+```
+
+Para publicar de novo, ou numa conta nova:
+
+1. **Supabase:** `pnpm exec supabase login`, depois `pnpm exec supabase link --project-ref <ref>` e `pnpm exec supabase db push --remote --include-seed` (migrations, quiz, faixas e admin). Desligar o cadastro público em Authentication → Sign In / Providers.
+2. **Hyperdrive:** `wrangler hyperdrive create quiz-db --connection-string="<Session pooler, porta 5432>"` e colocar o id no `apps/api/wrangler.jsonc`.
+3. **API:** ajustar `SUPABASE_URL` e `ALLOWED_ORIGINS` no `apps/api/wrangler.jsonc` e rodar `pnpm --filter @quiz/api exec wrangler deploy`. Projetos novos do Supabase assinam tokens com chave assimétrica (validada pelo JWKS); em projetos com chave legada, `wrangler secret put SUPABASE_JWT_SECRET`.
+4. **Web:** criar `apps/web/.env.production.local` com `VITE_API_URL` (URL do Worker da API), `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY`, rodar `pnpm build` e, dentro de `apps/web`, `wrangler deploy` (o `apps/web/wrangler.jsonc` serve o `dist` com fallback de SPA).
 
 ## Documentação do processo
 

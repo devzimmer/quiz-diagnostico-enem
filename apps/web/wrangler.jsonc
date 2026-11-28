@@ -1,0 +1,11 @@
+{
+  "$schema": "../api/node_modules/wrangler/config-schema.json",
+  // Front publicado como Worker só com arquivos estáticos (sucessor do Cloudflare Pages).
+  "name": "quiz-diagnostico-enem",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./dist",
+    // rotas do React Router (/quiz, /admin/...) caem no index.html
+    "not_found_handling": "single-page-application",
+  },
+}

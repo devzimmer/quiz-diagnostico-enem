@@ -1,3 +1,5 @@
-# Copie para .dev.vars (não versionado).
+# Copie para .dev.vars (não versionado). Sobrescreve os "vars" de produção do wrangler.jsonc.
+SUPABASE_URL=http://127.0.0.1:54321
+ALLOWED_ORIGINS=http://localhost:5173
 # Segredo JWT do Supabase local: `pnpm db:status` (campo "JWT secret").
 SUPABASE_JWT_SECRET=super-secret-jwt-token-with-at-least-32-characters-long

@@ -1,6 +1,8 @@
 import { Hono } from 'hono'
+import { bodyLimit } from 'hono/body-limit'
 import { cors } from 'hono/cors'
 import { HTTPException } from 'hono/http-exception'
+import { secureHeaders } from 'hono/secure-headers'
 import type { AppDeps, AppEnv } from './deps'
 import type { Env } from './env'
 import { HttpError } from './lib/http-error'
@@ -9,6 +11,9 @@ import { adminLeadRoutes } from './routes/admin-leads'
 import { adminQuizRoutes } from './routes/admin-quiz'
 import { adminStatsRoutes } from './routes/admin-stats'
 import { publicRoutes } from './routes/public'
+
+/** Maior corpo aceito. O maior envio legítimo (lead + 50 respostas) tem poucos KB. */
+const MAX_BODY_BYTES = 64 * 1024
 
 export function createApp(makeDeps: (env: Env) => AppDeps) {
   const app = new Hono<AppEnv>()
@@ -26,6 +31,25 @@ export function createApp(makeDeps: (env: Env) => AppDeps) {
       maxAge: 600,
     })(c, next)
   })
+
+  app.use(
+    '*',
+    secureHeaders({
+      xFrameOptions: 'DENY',
+      // o front chama a API de outra origem; o padrão (same-origin) atrapalharia essas leituras
+      crossOriginResourcePolicy: 'cross-origin',
+    }),
+  )
+
+  // Recusa corpos enormes antes de ler/validar: sem isso um JSON de 20 MB derrubava o Worker.
+  app.use(
+    '*',
+    bodyLimit({
+      maxSize: MAX_BODY_BYTES,
+      onError: (c) =>
+        c.json(new HttpError(413, 'PAYLOAD_TOO_LARGE', 'Requisição grande demais.').toBody(), 413),
+    }),
+  )
 
   app.use('*', async (c, next) => {
     const deps = makeDeps(c.env)
